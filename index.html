@@ -392,7 +392,7 @@
       cursor: pointer;
     }
 
-    /* Customizer Nav Pills (Matching Screenshot) */
+    /* Customizer Nav Pills */
     .cust-nav {
       display: flex;
       flex-wrap: wrap;
@@ -702,15 +702,15 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h3 id="authTitle">Owner Setup (Mobile OTP)</h3>
-          <p id="authDesc">Enter mobile number, verify OTP, then set and confirm your password.</p>
+          <h3 id="authTitle">Owner Setup (WhatsApp / Mobile OTP)</h3>
+          <p id="authDesc">Enter WhatsApp/mobile number, verify OTP, then set and confirm your password. Orders will go to this number.</p>
         </div>
         <button type="button" class="close-x" id="closeAuthModalBtn">&#10005;</button>
       </div>
 
       <div id="otpSection">
         <div class="field-group">
-          <label class="field-label" for="authMobileInput">1. Mobile Number</label>
+          <label class="field-label" for="authMobileInput">1. Owner WhatsApp / Mobile Number</label>
           <div class="inline-row">
             <input type="tel" id="authMobileInput" class="input-box" placeholder="e.g., 9876543210" />
             <button type="button" class="btn-soft" id="sendOtpBtn">Send OTP</button>
@@ -752,13 +752,13 @@
     </div>
   </div>
 
-  <!-- Hotel Owner Customizer Modal (Matching Screenshot Structure + File Uploads + Table QR) -->
+  <!-- Hotel Owner Customizer Modal -->
   <div class="modal-backdrop" id="customizerModalBackdrop">
     <div class="modal-card">
       <div class="modal-head">
         <div>
           <h3>Hotel Owner Customizer</h3>
-          <p>Customize hotel name, logo, tables, theme, categories, and add/edit/delete menu items &amp; photos.</p>
+          <p>Customize hotel name, WhatsApp order number, logo, tables, theme, categories, and menu items.</p>
         </div>
         <div class="head-actions">
           <button type="button" class="lock-pill-btn" id="toggleLockStateBtn">Lock</button>
@@ -776,6 +776,11 @@
 
       <!-- 1. Hotel & Logo -->
       <div class="cust-section active" id="secHotel">
+        <div class="field-group">
+          <label class="field-label" for="cfgWhatsappNumber">Owner WhatsApp Number (Orders go here)</label>
+          <input type="tel" id="cfgWhatsappNumber" class="input-box" placeholder="e.g., 9876543210 or 919876543210" />
+          <div class="status-note" id="cfgWhatsappStatus"></div>
+        </div>
         <div class="field-group">
           <label class="field-label" for="cfgHotelName">Hotel Name</label>
           <input type="text" id="cfgHotelName" class="input-box" />
@@ -872,7 +877,7 @@
         </div>
         <div class="field-group">
           <label class="field-label" for="qrSiteUrlInp">Website URL (Optional)</label>
-          <input type="text" id="qrSiteUrlInp" class="input-box" placeholder="https://your-site.netlify.app" />
+          <input type="text" id="qrSiteUrlInp" class="input-box" placeholder="https://biswobhusanas-eng.github.io/Ramu-hotel-/" />
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-brown" id="generateQrBtn">Generate Table QR</button>
@@ -911,7 +916,7 @@
           Reset for New Client / Fresh Setup
         </h4>
         <p style="font-size:13px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
-          Clears saved hotel data, menu items, and owner password so you can set up a fresh hotel.
+          Clears saved hotel data, menu items, WhatsApp number, and owner password so you can set up a fresh hotel.
         </p>
         <button type="button" class="btn-cancel" id="factoryResetBtn">Factory Reset (Clear All Data)</button>
       </div>
@@ -933,9 +938,10 @@
         <span>Total</span>
         <span id="orderModalTotal">&#8377;0</span>
       </div>
+      <div class="status-note" id="orderWhatsappTargetNote" style="margin-bottom:12px;"></div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" class="btn-cancel" id="cancelOrderModalBtn">Cancel</button>
-        <button type="button" class="btn-brown" id="confirmOrderBtn">Order Now</button>
+        <button type="button" class="btn-brown" id="confirmOrderBtn">Order Now (WhatsApp)</button>
       </div>
     </div>
   </div>
@@ -1027,6 +1033,18 @@
         return (h >>> 0).toString(16);
       }
 
+      function normalizeWhatsappNumber(raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.length === 10) return `91${digits}`;
+        return digits;
+      }
+
+      function getActiveOwnerWhatsapp() {
+        const raw = ownerAuth && ownerAuth.mobile ? ownerAuth.mobile : "";
+        return normalizeWhatsappNumber(raw);
+      }
+
       let ownerAuth = readJson(STORAGE.OWNER, null); // { mobile, passHash }
       let hotelCfg = { ...DEFAULT_HOTEL, ...readJson(STORAGE.HOTEL, {}) };
       let categories = readJson(STORAGE.CATS, [...DEFAULT_CATS]);
@@ -1050,7 +1068,7 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2600);
       }
 
       function esc(s) {
@@ -1237,7 +1255,6 @@
       }
 
       function openAuthModalFor(mode) {
-        // mode: "setup" (first time OTP + password + confirm) or "passwordOnly" (when lockedOnExit is true)
         pendingOtp = "";
         isOtpVerified = false;
         $("authMobileInput").value = ownerAuth ? ownerAuth.mobile : "";
@@ -1253,8 +1270,8 @@
 
         if (mode === "setup") {
           $("otpSection").style.display = "block";
-          $("authTitle").textContent = "Owner Setup (Mobile OTP)";
-          $("authDesc").textContent = "Enter mobile number, verify OTP, then set and confirm your password.";
+          $("authTitle").textContent = "Owner Setup (WhatsApp / Mobile OTP)";
+          $("authDesc").textContent = "Enter WhatsApp/mobile number, verify OTP, then set and confirm your password. Orders will go to this number.";
           $("authPassLabel").textContent = "3. Password (at least 4 characters)";
           $("authPassInput").placeholder = "Create password";
           $("authConfirmGroup").style.display = "block";
@@ -1290,7 +1307,7 @@
       $("sendOtpBtn").onclick = () => {
         const digits = $("authMobileInput").value.trim().replace(/\D/g, "");
         if (digits.length < 10) {
-          $("authErrorMsg").textContent = "Please enter a valid 10-digit mobile number.";
+          $("authErrorMsg").textContent = "Please enter a valid 10-digit WhatsApp/mobile number.";
           return;
         }
         pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
@@ -1335,7 +1352,7 @@
           const digits = $("authMobileInput").value.trim().replace(/\D/g, "");
           const cpw = $("authConfirmPassInput").value;
           if (digits.length < 10) {
-            $("authErrorMsg").textContent = "Please enter a valid 10-digit mobile number.";
+            $("authErrorMsg").textContent = "Please enter a valid 10-digit WhatsApp/mobile number.";
             return;
           }
           if (!isOtpVerified) {
@@ -1354,7 +1371,7 @@
           writeJson(STORAGE.OWNER, ownerAuth);
           $("authModalBackdrop").classList.remove("open");
           openCustomizerModal();
-          toast("Password set");
+          toast("Owner WhatsApp & password saved");
         } else {
           if (!ownerAuth || hashPass(pw) !== ownerAuth.passHash) {
             $("authErrorMsg").textContent = "Incorrect password.";
@@ -1412,6 +1429,13 @@
       };
 
       function populateCustomizerFields() {
+        const waNum = getActiveOwnerWhatsapp();
+        $("cfgWhatsappNumber").value = ownerAuth && ownerAuth.mobile ? ownerAuth.mobile : "";
+        $("cfgWhatsappStatus").textContent = waNum
+          ? `Active WhatsApp target: +${waNum}`
+          : "No WhatsApp number set yet. Enter number and save.";
+        $("cfgWhatsappStatus").className = waNum ? "status-note ok" : "status-note err";
+
         $("cfgHotelName").value = hotelCfg.name;
         $("cfgSuffixWord").value = hotelCfg.suffix;
         $("cfgTopTagline").value = hotelCfg.tagline;
@@ -1429,6 +1453,19 @@
       }
 
       $("saveHotelBtn").onclick = () => {
+        const waDigits = $("cfgWhatsappNumber").value.trim().replace(/\D/g, "");
+        if (waDigits) {
+          if (waDigits.length < 10) {
+            toast("Enter a valid 10-digit WhatsApp number");
+            return;
+          }
+          ownerAuth = {
+            mobile: waDigits,
+            passHash: ownerAuth && ownerAuth.passHash ? ownerAuth.passHash : hashPass("1234")
+          };
+          writeJson(STORAGE.OWNER, ownerAuth);
+        }
+
         hotelCfg.name = $("cfgHotelName").value.trim() || DEFAULT_HOTEL.name;
         hotelCfg.suffix = $("cfgSuffixWord").value.trim();
         hotelCfg.tagline = $("cfgTopTagline").value.trim() || DEFAULT_HOTEL.tagline;
@@ -1439,8 +1476,9 @@
         hotelCfg.subtitle = $("cfgSubtitleText").value.trim() || DEFAULT_HOTEL.subtitle;
         writeJson(STORAGE.HOTEL, hotelCfg);
         applyThemeAndTables();
+        populateCustomizerFields();
         renderTableQr();
-        toast("Hotel settings saved");
+        toast("Hotel & WhatsApp settings saved");
       };
 
       function renderCategorySelect() {
@@ -1617,7 +1655,7 @@
         if (!base) {
           base = window.location.href.split("?")[0];
           if (!base || base.startsWith("file://")) {
-            base = "https://ramu-hotel-menu.netlify.app";
+            base = "https://biswobhusanas-eng.github.io/Ramu-hotel-/";
           }
         }
         const sep = base.includes("?") ? "&" : "?";
@@ -1668,7 +1706,7 @@
           return;
         }
         ownerAuth = {
-          mobile: ownerAuth ? ownerAuth.mobile : "9876543210",
+          mobile: ownerAuth ? ownerAuth.mobile : "",
           passHash: hashPass(p1)
         };
         writeJson(STORAGE.OWNER, ownerAuth);
@@ -1695,7 +1733,7 @@
         toast("All data cleared for fresh setup");
       };
 
-      /* Customer Search, Table & Order */
+      /* Customer Search, Table & WhatsApp Order */
       $("searchInput").oninput = (e) => {
         searchQ = e.target.value || "";
         renderDishes();
@@ -1710,12 +1748,23 @@
           return;
         }
         const tbl = $("tableSelect").value || "General";
+        const waNum = getActiveOwnerWhatsapp();
+
         $("orderModalTitle").textContent = `${hotelCfg.name} ${hotelCfg.suffix} — ${tbl}`;
         $("orderModalSub").textContent = `${count} item(s) selected`;
         $("orderLinesBox").innerHTML = lines
           .map((l) => `<div style="display:flex;justify-content:space-between;margin:6px 0;font-size:14px;"><span>${esc(l.name)} &times; ${l.qty}</span><strong>&#8377;${l.lineTotal}</strong></div>`)
           .join("");
         $("orderModalTotal").textContent = `\u20B9${total}`;
+
+        if (waNum) {
+          $("orderWhatsappTargetNote").textContent = `Order will be sent to owner WhatsApp: +${waNum}`;
+          $("orderWhatsappTargetNote").className = "status-note ok";
+        } else {
+          $("orderWhatsappTargetNote").textContent = "Owner WhatsApp number is not set yet. Open Customize Menu to verify/set WhatsApp number.";
+          $("orderWhatsappTargetNote").className = "status-note err";
+        }
+
         $("orderModalBackdrop").classList.add("open");
       };
 
@@ -1724,12 +1773,41 @@
       $("cancelOrderModalBtn").onclick = closeOrder;
 
       $("confirmOrderBtn").onclick = () => {
+        const { count, total, lines } = getCartSummary();
+        if (!count || !lines.length) {
+          toast("Select at least one dish first");
+          return;
+        }
+
+        const waNum = getActiveOwnerWhatsapp();
+        if (!waNum) {
+          toast("Please set owner WhatsApp number in Customize Menu first");
+          return;
+        }
+
         const tbl = $("tableSelect").value || "General";
+        const hotelTitle = `${hotelCfg.name} ${hotelCfg.suffix}`.trim();
+        const itemLines = lines
+          .map((l, idx) => `${idx + 1}. ${l.name} x ${l.qty} = ₹${l.lineTotal}`)
+          .join("\n");
+
+        const message =
+          `*New Order — ${hotelTitle}*\n` +
+          `*Table:* ${tbl}\n` +
+          `------------------\n` +
+          `${itemLines}\n` +
+          `------------------\n` +
+          `*Total Amount:* ₹${total}`;
+
+        const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
+
         cart = {};
         closeOrder();
         renderDishes();
         updateOrderBar();
-        toast(`Order placed for ${tbl}`);
+        toast(`Opening WhatsApp for ${tbl}...`);
+
+        window.open(waUrl, "_blank", "noopener,noreferrer");
       };
 
       applyThemeAndTables();
@@ -1740,3 +1818,6 @@
   </script>
 </body>
 </html>
+
+
+
