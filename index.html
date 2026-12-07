@@ -957,8 +957,35 @@
     </div>
   </div>
 
+  <!-- Firebase Compat SDK (Free cloud sync across all customer phones) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
     (function () {
+      // TODO: Apna Firebase config yahan paste karein
+      const FIREBASE_CONFIG = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+        projectId: "YOUR_PROJECT",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+      };
+
+      const isFirebaseConfigured =
+        FIREBASE_CONFIG.apiKey &&
+        !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+        FIREBASE_CONFIG.databaseURL &&
+        !FIREBASE_CONFIG.databaseURL.includes("YOUR_PROJECT");
+
+      let dbRef = null;
+      if (isFirebaseConfigured && window.firebase) {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        dbRef = firebase.database().ref("royal_kitchen_store_v1");
+      }
+
       const STORAGE = {
         OWNER: "rk_owner_auth_v1",
         HOTEL: "rk_hotel_cfg_v1",
@@ -1020,8 +1047,26 @@
 
       function writeJson(key, val) {
         try {
-          localStorage.setItem(key, JSON.stringify(val));
+          if (val === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, JSON.stringify(val));
         } catch (e) {}
+      }
+
+      function syncCloudStore() {
+        writeJson(STORAGE.OWNER, ownerAuth);
+        writeJson(STORAGE.HOTEL, hotelCfg);
+        writeJson(STORAGE.MENU, dishes);
+        writeJson(STORAGE.CATS, categories);
+
+        if (dbRef) {
+          dbRef.set({
+            owner: ownerAuth || null,
+            hotel: hotelCfg,
+            menu: dishes,
+            categories: categories,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
       }
 
       function hashPass(str) {
@@ -1045,7 +1090,7 @@
         return normalizeWhatsappNumber(raw);
       }
 
-      let ownerAuth = readJson(STORAGE.OWNER, null); // { mobile, passHash }
+      let ownerAuth = readJson(STORAGE.OWNER, null);
       let hotelCfg = { ...DEFAULT_HOTEL, ...readJson(STORAGE.HOTEL, {}) };
       let categories = readJson(STORAGE.CATS, [...DEFAULT_CATS]);
       if (!Array.isArray(categories) || !categories.length) categories = [...DEFAULT_CATS];
@@ -1236,7 +1281,6 @@
         $("barTotal").textContent = `Total: \u20B9${total}`;
       }
 
-      /* Lock / Unlock & Auth Modal Logic */
       function syncLockButtonUi() {
         const btn = $("toggleLockStateBtn");
         if (hotelCfg.lockedOnExit) {
@@ -1277,6 +1321,7 @@
           $("authConfirmGroup").style.display = "block";
           $("submitAuthBtn").textContent = "Submit";
         } else {
+          // Customer ya koi aur jab Customize Menu kholega toh sirf Password maangega
           $("otpSection").style.display = "none";
           $("authTitle").textContent = "Owner Password Required";
           $("authDesc").textContent = "Menu customizer is locked. Enter your password to continue.";
@@ -1290,7 +1335,8 @@
       }
 
       $("customizeMenuBtn").onclick = () => {
-        if (!ownerAuth) {
+        const hasOwnerSaved = Boolean(ownerAuth && ownerAuth.mobile && ownerAuth.passHash);
+        if (!hasOwnerSaved) {
           openAuthModalFor("setup");
           return;
         }
@@ -1368,7 +1414,7 @@
             return;
           }
           ownerAuth = { mobile: digits, passHash: hashPass(pw) };
-          writeJson(STORAGE.OWNER, ownerAuth);
+          syncCloudStore();
           $("authModalBackdrop").classList.remove("open");
           openCustomizerModal();
           toast("Owner WhatsApp & password saved");
@@ -1383,10 +1429,9 @@
         }
       };
 
-      /* Toggle Lock / Unlocked button in Customizer Header */
       $("toggleLockStateBtn").onclick = () => {
         hotelCfg.lockedOnExit = !hotelCfg.lockedOnExit;
-        writeJson(STORAGE.HOTEL, hotelCfg);
+        syncCloudStore();
         syncLockButtonUi();
         toast(hotelCfg.lockedOnExit ? "Will ask password next time" : "Unlocked for quick re-entry");
       };
@@ -1395,7 +1440,6 @@
         $("customizerModalBackdrop").classList.remove("open");
       };
 
-      /* Customizer Tabs */
       document.querySelectorAll(".cust-nav-btn").forEach((btn) => {
         btn.onclick = () => {
           document.querySelectorAll(".cust-nav-btn").forEach((b) => b.classList.remove("active"));
@@ -1405,7 +1449,6 @@
         };
       });
 
-      /* File Upload Readers */
       $("cfgLogoFile").onchange = (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1463,7 +1506,6 @@
             mobile: waDigits,
             passHash: ownerAuth && ownerAuth.passHash ? ownerAuth.passHash : hashPass("1234")
           };
-          writeJson(STORAGE.OWNER, ownerAuth);
         }
 
         hotelCfg.name = $("cfgHotelName").value.trim() || DEFAULT_HOTEL.name;
@@ -1474,7 +1516,8 @@
         hotelCfg.logo = (uploadedLogoDataUrl || $("cfgLogoUrl").value.trim()) || DEFAULT_HOTEL.logo;
         hotelCfg.themeColor = $("cfgThemeColor").value || DEFAULT_HOTEL.themeColor;
         hotelCfg.subtitle = $("cfgSubtitleText").value.trim() || DEFAULT_HOTEL.subtitle;
-        writeJson(STORAGE.HOTEL, hotelCfg);
+
+        syncCloudStore();
         applyThemeAndTables();
         populateCustomizerFields();
         renderTableQr();
@@ -1539,7 +1582,7 @@
           toast("Dish added");
         }
 
-        writeJson(STORAGE.MENU, dishes);
+        syncCloudStore();
         clearDishForm();
         renderDishes();
         renderCustomizerDishes();
@@ -1594,7 +1637,7 @@
           delBtn.onclick = () => {
             delete cart[d.id];
             dishes.splice(idx, 1);
-            writeJson(STORAGE.MENU, dishes);
+            syncCloudStore();
             renderDishes();
             renderCustomizerDishes();
             updateOrderBar();
@@ -1607,7 +1650,6 @@
         });
       }
 
-      /* Categories Tab */
       function renderCustomizerCategories() {
         const wrap = $("customizerCatList");
         wrap.innerHTML = "";
@@ -1623,7 +1665,7 @@
           delBtn.textContent = "Delete";
           delBtn.onclick = () => {
             categories.splice(idx, 1);
-            writeJson(STORAGE.CATS, categories);
+            syncCloudStore();
             renderCategoriesBar();
             renderCategorySelect();
             renderCustomizerCategories();
@@ -1640,7 +1682,7 @@
         if (!name) return;
         if (!categories.includes(name)) {
           categories.push(name);
-          writeJson(STORAGE.CATS, categories);
+          syncCloudStore();
           renderCategoriesBar();
           renderCategorySelect();
           renderCustomizerCategories();
@@ -1649,7 +1691,6 @@
         toast("Category added");
       };
 
-      /* Table QR Generator Tab */
       function buildQrUrlForTable(tbl) {
         let base = $("qrSiteUrlInp").value.trim();
         if (!base) {
@@ -1683,7 +1724,6 @@
           .join("");
       };
 
-      /* Password & Factory Reset Tab */
       $("eyeNewPass").onclick = () => {
         const inp = $("newOwnerPassInp");
         inp.type = inp.type === "password" ? "text" : "password";
@@ -1709,23 +1749,20 @@
           mobile: ownerAuth ? ownerAuth.mobile : "",
           passHash: hashPass(p1)
         };
-        writeJson(STORAGE.OWNER, ownerAuth);
+        syncCloudStore();
         $("newOwnerPassInp").value = "";
         $("confirmNewPassInp").value = "";
         toast("Owner password updated");
       };
 
       $("factoryResetBtn").onclick = () => {
-        localStorage.removeItem(STORAGE.OWNER);
-        localStorage.removeItem(STORAGE.HOTEL);
-        localStorage.removeItem(STORAGE.MENU);
-        localStorage.removeItem(STORAGE.CATS);
         ownerAuth = null;
         hotelCfg = { ...DEFAULT_HOTEL };
         categories = [...DEFAULT_CATS];
         dishes = DEFAULT_DISHES.map((d) => ({ ...d }));
         cart = {};
         activeCat = "All";
+        syncCloudStore();
         $("customizerModalBackdrop").classList.remove("open");
         applyThemeAndTables();
         renderCategoriesBar();
@@ -1733,7 +1770,6 @@
         toast("All data cleared for fresh setup");
       };
 
-      /* Customer Search, Table & WhatsApp Order */
       $("searchInput").oninput = (e) => {
         searchQ = e.target.value || "";
         renderDishes();
@@ -1761,7 +1797,7 @@
           $("orderWhatsappTargetNote").textContent = `Order will be sent to owner WhatsApp: +${waNum}`;
           $("orderWhatsappTargetNote").className = "status-note ok";
         } else {
-          $("orderWhatsappTargetNote").textContent = "Owner WhatsApp number is not set yet. Open Customize Menu to verify/set WhatsApp number.";
+          $("orderWhatsappTargetNote").textContent = "Owner WhatsApp number is not set yet. Open Customize Menu to set WhatsApp number.";
           $("orderWhatsappTargetNote").className = "status-note err";
         }
 
@@ -1781,7 +1817,7 @@
 
         const waNum = getActiveOwnerWhatsapp();
         if (!waNum) {
-          toast("Please set owner WhatsApp number in Customize Menu first");
+          toast("Owner WhatsApp number not set yet");
           return;
         }
 
@@ -1810,6 +1846,40 @@
         window.open(waUrl, "_blank", "noopener,noreferrer");
       };
 
+      // Live listener: Jab owner number/password/menu badlega, baaki devices bhi update honge
+      if (dbRef) {
+        dbRef.on("value", (snap) => {
+          const data = snap.val();
+          if (!data) return;
+
+          if (data.owner && data.owner.mobile && data.owner.passHash) {
+            ownerAuth = data.owner;
+            writeJson(STORAGE.OWNER, ownerAuth);
+          }
+          if (data.hotel) {
+            hotelCfg = { ...DEFAULT_HOTEL, ...data.hotel };
+            writeJson(STORAGE.HOTEL, hotelCfg);
+          }
+          if (Array.isArray(data.categories) && data.categories.length) {
+            categories = data.categories;
+            writeJson(STORAGE.CATS, categories);
+          }
+          if (Array.isArray(data.menu) && data.menu.length) {
+            dishes = data.menu;
+            writeJson(STORAGE.MENU, dishes);
+          }
+
+          applyThemeAndTables();
+          renderCategoriesBar();
+          renderDishes();
+          if ($("customizerModalBackdrop").classList.contains("open")) {
+            populateCustomizerFields();
+          }
+        });
+      } else {
+        toast("Tip: Add Firebase config so all customer phones get owner number & menu");
+      }
+
       applyThemeAndTables();
       renderCategoriesBar();
       renderDishes();
@@ -1818,6 +1888,5 @@
   </script>
 </body>
 </html>
-
 
 
