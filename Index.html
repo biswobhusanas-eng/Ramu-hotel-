@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Kitchen — Digital Menu & Ordering</title>
+  <style>
+    :root {
+      --primary: #7c2d12;
+      --primary-dark: #431407;
+      --primary-soft: #fff7ed;
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e2d8;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --shadow: 0 10px 26px rgba(28, 25, 23, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 105px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #9a3412 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kitchen-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .table-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .table-pill select {
+      background: #ffffff;
+      color: var(--text);
+      border: none;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+      background: #290e05;
+    }
+
+    .hero-main h1 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 5px;
+    }
+
+    .hero-main h1 em {
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .hero-main p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.35;
+    }
+
+    /* Search + Customize Row */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .customize-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid #d6cfc2;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Category Pills */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: var(--primary-dark);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+    }
+
+    .section-heading {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    /* Menu Cards */
+    .dish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dish-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
+    }
+
+    .dish-img {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #f3eee6;
+    }
+
+    .dish-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dish-tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .dish-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dish-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 3px 0 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dish-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .add-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-stepper button {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-stepper span {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 12, 10, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 150;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-head h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-head p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lock-pill-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lock-pill-btn.is-unlocked {
+      background: #dcfce7;
+      color: var(--success);
+      border-color: #86efac;
+    }
+
+    .close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: #f5f0e8;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Customizer Nav Pills (Matching Screenshot) */
+    .cust-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+
+    .cust-nav-btn {
+      background: #f5f0e8;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cust-nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .cust-section {
+      display: none;
+    }
+
+    .cust-section.active {
+      display: block;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d6cfc2;
+      border-radius: 11px;
+      font-size: 14px;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .file-box {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d6cfc2;
+      border-radius: 11px;
+      background: #ffffff;
+      font-size: 13px;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #fed7aa;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-green {
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-brown {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pass-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-field input {
+      padding-right: 40px;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    .list-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      margin-top: 8px;
+    }
+
+    .list-card img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    .qr-preview-box {
+      text-align: center;
+      background: #fcfaf7;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .qr-preview-box img {
+      width: 185px;
+      height: 185px;
+      margin: 10px auto;
+      display: block;
+      background: #fff;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .status-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .status-note.ok {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .status-note.err {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06);
+      z-index: 100;
+    }
+
+    .bottom-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bottom-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bottom-total {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .order-now-pill {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: #1c1917;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 250;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="container">
+    <!-- Top Banner -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <span class="kitchen-badge" id="uiTagline">FRESH &amp; HOT KITCHEN</span>
+        <div class="table-pill">
+          <span>Table:</span>
+          <select id="tableSelect"></select>
+        </div>
+      </div>
+      <div class="hero-main">
+        <img
+          id="uiLogo"
+          class="brand-thumb"
+          src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=240&q=80"
+          alt="Hotel Logo"
+        />
+        <div>
+          <h1 id="uiHotelHeading">Royal <em>Kitchen</em></h1>
+          <p id="uiSubtitle">Choose your fresh dishes, select your table, and tap Order Now to place your order.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search + Customize Menu -->
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search dishes (e.g., Dal Chawal, Dal Tadka)..." />
+      <button type="button" class="customize-btn" id="customizeMenuBtn">
+        <span>&#128274;</span>
+        <span>Customize Menu</span>
+      </button>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="cat-bar" id="categoryBar"></div>
+
+    <!-- Today's Menu -->
+    <h2 class="section-heading">Today's Menu</h2>
+    <main class="dish-list" id="dishList"></main>
+  </div>
+
+  <!-- OTP Setup / Password Unlock Modal -->
+  <div class="modal-backdrop" id="authModalBackdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="authTitle">Owner Setup (Mobile OTP)</h3>
+          <p id="authDesc">Enter mobile number, verify OTP, then set and confirm your password.</p>
+        </div>
+        <button type="button" class="close-x" id="closeAuthModalBtn">&#10005;</button>
+      </div>
+
+      <div id="otpSection">
+        <div class="field-group">
+          <label class="field-label" for="authMobileInput">1. Mobile Number</label>
+          <div class="inline-row">
+            <input type="tel" id="authMobileInput" class="input-box" placeholder="e.g., 9876543210" />
+            <button type="button" class="btn-soft" id="sendOtpBtn">Send OTP</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="authOtpInput">2. Enter OTP</label>
+          <div class="inline-row">
+            <input type="text" id="authOtpInput" class="input-box" placeholder="6-digit OTP" maxlength="6" />
+            <button type="button" class="btn-green" id="verifyOtpBtn">Verify OTP</button>
+          </div>
+          <div class="status-note" id="otpStatusMsg">OTP not verified yet</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" id="authPassLabel" for="authPassInput">3. Password (at least 4 characters)</label>
+        <div class="pass-field">
+          <input type="password" id="authPassInput" class="input-box" placeholder="Create password" />
+          <button type="button" class="eye-toggle" id="eyeAuthPass1">&#128065;</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="authConfirmGroup">
+        <label class="field-label" for="authConfirmPassInput">4. Confirm Password</label>
+        <div class="pass-field">
+          <input type="password" id="authConfirmPassInput" class="input-box" placeholder="Re-enter password" />
+          <button type="button" class="eye-toggle" id="eyeAuthPass2">&#128065;</button>
+        </div>
+      </div>
+
+      <div class="status-note err" id="authErrorMsg"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn-cancel" id="cancelAuthBtn">Cancel</button>
+        <button type="button" class="btn-brown" id="submitAuthBtn">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hotel Owner Customizer Modal (Matching Screenshot Structure + File Uploads + Table QR) -->
+  <div class="modal-backdrop" id="customizerModalBackdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Hotel Owner Customizer</h3>
+          <p>Customize hotel name, logo, tables, theme, categories, and add/edit/delete menu items &amp; photos.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="lock-pill-btn" id="toggleLockStateBtn">Lock</button>
+          <button type="button" class="close-x" id="closeCustomizerBtn">&#10005;</button>
+        </div>
+      </div>
+
+      <div class="cust-nav">
+        <button type="button" class="cust-nav-btn active" data-sec="secHotel">&#127976; Hotel &amp; Logo</button>
+        <button type="button" class="cust-nav-btn" data-sec="secMenu">&#127869; Menu &amp; Photos</button>
+        <button type="button" class="cust-nav-btn" data-sec="secCategories">&#128194; Categories</button>
+        <button type="button" class="cust-nav-btn" data-sec="secQr">&#128241; Table QR</button>
+        <button type="button" class="cust-nav-btn" data-sec="secPassword">&#128274; Password &amp; Reset</button>
+      </div>
+
+      <!-- 1. Hotel & Logo -->
+      <div class="cust-section active" id="secHotel">
+        <div class="field-group">
+          <label class="field-label" for="cfgHotelName">Hotel Name</label>
+          <input type="text" id="cfgHotelName" class="input-box" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgSuffixWord">Hotel Suffix / Subtitle Word (Italic)</label>
+          <input type="text" id="cfgSuffixWord" class="input-box" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgTopTagline">Top Tagline</label>
+          <input type="text" id="cfgTopTagline" class="input-box" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgTablesCount">Total Tables Count (1 - 100)</label>
+          <input type="number" id="cfgTablesCount" class="input-box" min="1" max="100" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgLogoUrl">Hotel Logo URL</label>
+          <input type="text" id="cfgLogoUrl" class="input-box" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgLogoFile">Or Upload Hotel Logo from Device</label>
+          <input type="file" id="cfgLogoFile" class="file-box" accept="image/*" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgThemeColor">Theme Color</label>
+          <input type="color" id="cfgThemeColor" class="input-box" style="height:44px; padding:4px;" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgSubtitleText">Banner Description</label>
+          <input type="text" id="cfgSubtitleText" class="input-box" />
+        </div>
+        <button type="button" class="btn-brown" id="saveHotelBtn">Save Hotel &amp; Logo</button>
+      </div>
+
+      <!-- 2. Menu & Photos -->
+      <div class="cust-section" id="secMenu">
+        <div class="field-group">
+          <label class="field-label" for="dishNameInp">Dish Name</label>
+          <input type="text" id="dishNameInp" class="input-box" placeholder="e.g., Paneer Butter Masala" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dishPriceInp">Price (&#8377;)</label>
+          <input type="number" id="dishPriceInp" class="input-box" min="1" placeholder="140" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dishCatSelect">Category</label>
+          <select id="dishCatSelect" class="input-box"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dishTagInp">Badge / Tag (Optional)</label>
+          <input type="text" id="dishTagInp" class="input-box" placeholder="e.g., Best Seller, Chef Special" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dishDescInp">Short Description</label>
+          <input type="text" id="dishDescInp" class="input-box" placeholder="Short description of the dish" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dishPhotoUrlInp">Dish Photo URL</label>
+          <input type="text" id="dishPhotoUrlInp" class="input-box" placeholder="https://..." />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dishPhotoFileInp">Or Upload Dish Photo from Device</label>
+          <input type="file" id="dishPhotoFileInp" class="file-box" accept="image/*" />
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          <button type="button" class="btn-brown" id="addOrSaveDishBtn">+ Add Dish</button>
+          <button type="button" class="btn-cancel" id="clearDishFormBtn">Clear Form</button>
+        </div>
+
+        <h4 style="font-size:15px; font-weight:800; margin-bottom:6px;">
+          Menu Items (Edit Photo/Details or Delete Sold-Out Items)
+        </h4>
+        <div id="customizerDishList"></div>
+      </div>
+
+      <!-- 3. Categories -->
+      <div class="cust-section" id="secCategories">
+        <div class="field-group">
+          <div class="inline-row">
+            <input type="text" id="newCatInp" class="input-box" placeholder="New Category Name (e.g., Snacks, Thali)" />
+            <button type="button" class="btn-brown" id="addCatBtn">+ Add</button>
+          </div>
+        </div>
+        <div id="customizerCatList"></div>
+      </div>
+
+      <!-- 4. Table QR Generator -->
+      <div class="cust-section" id="secQr">
+        <div class="field-group">
+          <label class="field-label" for="qrTableSelect">Select Table for QR</label>
+          <select id="qrTableSelect" class="input-box"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="qrSiteUrlInp">Website URL (Optional)</label>
+          <input type="text" id="qrSiteUrlInp" class="input-box" placeholder="https://your-site.netlify.app" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-brown" id="generateQrBtn">Generate Table QR</button>
+          <button type="button" class="btn-soft" id="showAllQrLinksBtn">All Table Links</button>
+        </div>
+        <div class="qr-preview-box">
+          <strong id="qrHeading">General QR</strong>
+          <img id="qrCodeImg" alt="Table QR Code" />
+          <div id="qrTargetUrl" style="font-size:12px; color:var(--muted); word-break:break-all; margin-bottom:10px;"></div>
+          <a id="qrSaveBtn" class="btn-green" style="text-decoration:none; display:inline-block;" download="table-qr.png">Download QR</a>
+          <div id="allQrLinksList" style="margin-top:10px; text-align:left; font-size:12px;"></div>
+        </div>
+      </div>
+
+      <!-- 5. Password & Reset -->
+      <div class="cust-section" id="secPassword">
+        <div class="field-group">
+          <label class="field-label" for="newOwnerPassInp">New Owner Password</label>
+          <div class="pass-field">
+            <input type="password" id="newOwnerPassInp" class="input-box" placeholder="Enter new password" />
+            <button type="button" class="eye-toggle" id="eyeNewPass">&#128065;</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="confirmNewPassInp">Confirm New Password</label>
+          <div class="pass-field">
+            <input type="password" id="confirmNewPassInp" class="input-box" placeholder="Confirm new password" />
+            <button type="button" class="eye-toggle" id="eyeConfirmNewPass">&#128065;</button>
+          </div>
+        </div>
+        <button type="button" class="btn-green" id="updatePassBtn">Update Password</button>
+
+        <hr class="divider" />
+
+        <h4 style="color:var(--danger); font-size:16px; font-weight:800; margin-bottom:6px;">
+          Reset for New Client / Fresh Setup
+        </h4>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+          Clears saved hotel data, menu items, and owner password so you can set up a fresh hotel.
+        </p>
+        <button type="button" class="btn-cancel" id="factoryResetBtn">Factory Reset (Clear All Data)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div class="modal-backdrop" id="orderModalBackdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="orderModalTitle">Order Summary</h3>
+          <p id="orderModalSub"></p>
+        </div>
+        <button type="button" class="close-x" id="closeOrderModalBtn">&#10005;</button>
+      </div>
+      <div id="orderLinesBox" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0; margin-bottom:12px;"></div>
+      <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:800; margin-bottom:14px;">
+        <span>Total</span>
+        <span id="orderModalTotal">&#8377;0</span>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-cancel" id="cancelOrderModalBtn">Cancel</button>
+        <button type="button" class="btn-brown" id="confirmOrderBtn">Order Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Order Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div>
+        <div class="bottom-sub" id="barSelection">0 item(s) selected &bull; General</div>
+        <div class="bottom-total" id="barTotal">Total: &#8377;0</div>
+      </div>
+      <button type="button" class="order-now-pill" id="openOrderModalBtn">Order Now</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE = {
+        OWNER: "rk_owner_auth_v1",
+        HOTEL: "rk_hotel_cfg_v1",
+        MENU: "rk_menu_items_v1",
+        CATS: "rk_categories_v1"
+      };
+
+      const DEFAULT_HOTEL = {
+        name: "Royal",
+        suffix: "Kitchen",
+        tagline: "FRESH & HOT KITCHEN",
+        subtitle: "Choose your fresh dishes, select your table, and tap Order Now to place your order.",
+        logo: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=240&q=80",
+        tablesCount: 10,
+        themeColor: "#7c2d12",
+        lockedOnExit: true
+      };
+
+      const DEFAULT_CATS = ["Rice & Dal", "Main Course", "Breads", "Beverages"];
+
+      const DEFAULT_DISHES = [
+        {
+          id: "dal-chawal",
+          name: "Dal Chawal",
+          price: 90,
+          category: "Rice & Dal",
+          tag: "Homestyle",
+          desc: "Steamed basmati rice served with flavorful yellow dal",
+          photo: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=400&q=80"
+        },
+        {
+          id: "dal-tadka",
+          name: "Dal Tadka",
+          price: 110,
+          category: "Rice & Dal",
+          tag: "Popular",
+          desc: "Golden lentils tempered with roasted cumin, garlic, and ghee",
+          photo: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=400&q=80"
+        },
+        {
+          id: "jeera-rice",
+          name: "Jeera Rice",
+          price: 85,
+          category: "Rice & Dal",
+          tag: "Aromatic",
+          desc: "Fragrant long-grain rice tossed with cumin seeds",
+          photo: "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=400&q=80"
+        }
+      ];
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function hashPass(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+      }
+
+      let ownerAuth = readJson(STORAGE.OWNER, null); // { mobile, passHash }
+      let hotelCfg = { ...DEFAULT_HOTEL, ...readJson(STORAGE.HOTEL, {}) };
+      let categories = readJson(STORAGE.CATS, [...DEFAULT_CATS]);
+      if (!Array.isArray(categories) || !categories.length) categories = [...DEFAULT_CATS];
+      let dishes = readJson(STORAGE.MENU, DEFAULT_DISHES.map((d) => ({ ...d })));
+      if (!Array.isArray(dishes) || !dishes.length) dishes = DEFAULT_DISHES.map((d) => ({ ...d }));
+
+      let cart = {};
+      let activeCat = "All";
+      let searchQ = "";
+      let editingDishId = null;
+      let uploadedDishDataUrl = "";
+      let uploadedLogoDataUrl = "";
+      let pendingOtp = "";
+      let isOtpVerified = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function applyThemeAndTables() {
+        const baseColor = hotelCfg.themeColor || "#7c2d12";
+        document.documentElement.style.setProperty("--primary", baseColor);
+        document.querySelector(".hero-card").style.background =
+          `linear-gradient(135deg, #2d0c04 0%, ${baseColor} 70%, ${baseColor} 100%)`;
+
+        $("uiTagline").textContent = hotelCfg.tagline;
+        $("uiLogo").src = hotelCfg.logo || DEFAULT_HOTEL.logo;
+        $("uiHotelHeading").innerHTML = `${esc(hotelCfg.name)} <em>${esc(hotelCfg.suffix)}</em>`;
+        $("uiSubtitle").textContent = hotelCfg.subtitle;
+        document.title = `${hotelCfg.name} ${hotelCfg.suffix} — Digital Menu & Ordering`;
+
+        const params = new URLSearchParams(window.location.search);
+        const qrTable = params.get("table");
+        const prev = $("tableSelect").value || qrTable || "General";
+
+        $("tableSelect").innerHTML = "";
+        $("qrTableSelect").innerHTML = "";
+
+        const opts = ["General"];
+        for (let i = 1; i <= hotelCfg.tablesCount; i++) opts.push(`Table ${i}`);
+
+        opts.forEach((label) => {
+          const o1 = document.createElement("option");
+          o1.value = label;
+          o1.textContent = label;
+          $("tableSelect").appendChild(o1);
+
+          const o2 = document.createElement("option");
+          o2.value = label;
+          o2.textContent = label;
+          $("qrTableSelect").appendChild(o2);
+        });
+
+        $("tableSelect").value = opts.includes(prev) ? prev : "General";
+        updateOrderBar();
+      }
+
+      function renderCategoriesBar() {
+        const bar = $("categoryBar");
+        bar.innerHTML = "";
+        const list = ["All", ...categories];
+        if (!list.includes(activeCat)) activeCat = "All";
+
+        list.forEach((cat) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `cat-pill ${cat === activeCat ? "active" : ""}`;
+          b.textContent = cat;
+          b.onclick = () => {
+            activeCat = cat;
+            renderCategoriesBar();
+            renderDishes();
+          };
+          bar.appendChild(b);
+        });
+      }
+
+      function setQty(id, delta) {
+        const next = Math.max(0, (cart[id] || 0) + delta);
+        if (next === 0) delete cart[id];
+        else cart[id] = next;
+        renderDishes();
+        updateOrderBar();
+      }
+
+      function renderDishes() {
+        const q = searchQ.trim().toLowerCase();
+        const filtered = dishes.filter((d) => {
+          const cOk = activeCat === "All" || d.category === activeCat;
+          const qOk =
+            !q ||
+            d.name.toLowerCase().includes(q) ||
+            (d.desc && d.desc.toLowerCase().includes(q)) ||
+            (d.tag && d.tag.toLowerCase().includes(q));
+          return cOk && qOk;
+        });
+
+        $("dishList").innerHTML = "";
+        if (!filtered.length) {
+          $("dishList").innerHTML = `<p style="color:var(--muted);">No dishes found.</p>`;
+          return;
+        }
+
+        filtered.forEach((d) => {
+          const qty = cart[d.id] || 0;
+          const card = document.createElement("article");
+          card.className = "dish-card";
+
+          const img = document.createElement("img");
+          img.className = "dish-img";
+          img.src = d.photo || DEFAULT_DISHES[0].photo;
+          img.alt = d.name;
+          img.onerror = function () { this.src = DEFAULT_DISHES[0].photo; };
+
+          const info = document.createElement("div");
+          info.className = "dish-info";
+          info.innerHTML = `
+            ${d.tag ? `<span class="dish-tag">${esc(d.tag)}</span>` : ""}
+            <div class="dish-name">${esc(d.name)}</div>
+            <div class="dish-desc">${esc(d.desc || "")}</div>
+            <div class="dish-price">&#8377;${d.price}</div>
+          `;
+
+          let actionEl;
+          if (qty === 0) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "add-btn";
+            btn.textContent = "ADD";
+            btn.onclick = () => setQty(d.id, 1);
+            actionEl = btn;
+          } else {
+            const step = document.createElement("div");
+            step.className = "qty-stepper";
+            const minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "-";
+            minus.onclick = () => setQty(d.id, -1);
+
+            const num = document.createElement("span");
+            num.textContent = String(qty);
+
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.onclick = () => setQty(d.id, 1);
+
+            step.append(minus, num, plus);
+            actionEl = step;
+          }
+
+          card.append(img, info, actionEl);
+          $("dishList").appendChild(card);
+        });
+      }
+
+      function getCartSummary() {
+        let count = 0;
+        let total = 0;
+        const lines = [];
+        dishes.forEach((d) => {
+          const q = cart[d.id] || 0;
+          if (q > 0) {
+            count += q;
+            total += q * d.price;
+            lines.push({ ...d, qty: q, lineTotal: q * d.price });
+          }
+        });
+        return { count, total, lines };
+      }
+
+      function updateOrderBar() {
+        const { count, total } = getCartSummary();
+        const tbl = $("tableSelect").value || "General";
+        $("barSelection").textContent = `${count} item(s) selected \u2022 ${tbl}`;
+        $("barTotal").textContent = `Total: \u20B9${total}`;
+      }
+
+      /* Lock / Unlock & Auth Modal Logic */
+      function syncLockButtonUi() {
+        const btn = $("toggleLockStateBtn");
+        if (hotelCfg.lockedOnExit) {
+          btn.textContent = "Lock";
+          btn.classList.remove("is-unlocked");
+        } else {
+          btn.textContent = "Unlocked";
+          btn.classList.add("is-unlocked");
+        }
+      }
+
+      function openCustomizerModal() {
+        syncLockButtonUi();
+        populateCustomizerFields();
+        $("customizerModalBackdrop").classList.add("open");
+      }
+
+      function openAuthModalFor(mode) {
+        // mode: "setup" (first time OTP + password + confirm) or "passwordOnly" (when lockedOnExit is true)
+        pendingOtp = "";
+        isOtpVerified = false;
+        $("authMobileInput").value = ownerAuth ? ownerAuth.mobile : "";
+        $("authOtpInput").value = "";
+        $("authPassInput").value = "";
+        $("authConfirmPassInput").value = "";
+        $("authPassInput").type = "password";
+        $("authConfirmPassInput").type = "password";
+        $("otpStatusMsg").textContent = "OTP not verified yet";
+        $("otpStatusMsg").className = "status-note";
+        $("authErrorMsg").textContent = "";
+        $("submitAuthBtn").dataset.mode = mode;
+
+        if (mode === "setup") {
+          $("otpSection").style.display = "block";
+          $("authTitle").textContent = "Owner Setup (Mobile OTP)";
+          $("authDesc").textContent = "Enter mobile number, verify OTP, then set and confirm your password.";
+          $("authPassLabel").textContent = "3. Password (at least 4 characters)";
+          $("authPassInput").placeholder = "Create password";
+          $("authConfirmGroup").style.display = "block";
+          $("submitAuthBtn").textContent = "Submit";
+        } else {
+          $("otpSection").style.display = "none";
+          $("authTitle").textContent = "Owner Password Required";
+          $("authDesc").textContent = "Menu customizer is locked. Enter your password to continue.";
+          $("authPassLabel").textContent = "Enter Owner Password";
+          $("authPassInput").placeholder = "Enter password";
+          $("authConfirmGroup").style.display = "none";
+          $("submitAuthBtn").textContent = "Unlock";
+        }
+
+        $("authModalBackdrop").classList.add("open");
+      }
+
+      $("customizeMenuBtn").onclick = () => {
+        if (!ownerAuth) {
+          openAuthModalFor("setup");
+          return;
+        }
+        if (hotelCfg.lockedOnExit) {
+          openAuthModalFor("passwordOnly");
+          return;
+        }
+        openCustomizerModal();
+      };
+
+      $("closeAuthModalBtn").onclick = () => $("authModalBackdrop").classList.remove("open");
+      $("cancelAuthBtn").onclick = () => $("authModalBackdrop").classList.remove("open");
+
+      $("sendOtpBtn").onclick = () => {
+        const digits = $("authMobileInput").value.trim().replace(/\D/g, "");
+        if (digits.length < 10) {
+          $("authErrorMsg").textContent = "Please enter a valid 10-digit mobile number.";
+          return;
+        }
+        pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
+        isOtpVerified = false;
+        $("otpStatusMsg").textContent = `Demo OTP sent: ${pendingOtp}`;
+        $("otpStatusMsg").className = "status-note";
+        $("authErrorMsg").textContent = "";
+      };
+
+      $("verifyOtpBtn").onclick = () => {
+        if (!pendingOtp) {
+          $("authErrorMsg").textContent = "Click Send OTP first.";
+          return;
+        }
+        if ($("authOtpInput").value.trim() === pendingOtp) {
+          isOtpVerified = true;
+          $("otpStatusMsg").textContent = "OTP verified";
+          $("otpStatusMsg").className = "status-note ok";
+          $("authErrorMsg").textContent = "";
+        } else {
+          isOtpVerified = false;
+          $("otpStatusMsg").textContent = "Invalid OTP";
+          $("otpStatusMsg").className = "status-note err";
+        }
+      };
+
+      $("eyeAuthPass1").onclick = () => {
+        const inp = $("authPassInput");
+        inp.type = inp.type === "password" ? "text" : "password";
+      };
+
+      $("eyeAuthPass2").onclick = () => {
+        const inp = $("authConfirmPassInput");
+        inp.type = inp.type === "password" ? "text" : "password";
+      };
+
+      $("submitAuthBtn").onclick = () => {
+        const mode = $("submitAuthBtn").dataset.mode;
+        const pw = $("authPassInput").value;
+
+        if (mode === "setup") {
+          const digits = $("authMobileInput").value.trim().replace(/\D/g, "");
+          const cpw = $("authConfirmPassInput").value;
+          if (digits.length < 10) {
+            $("authErrorMsg").textContent = "Please enter a valid 10-digit mobile number.";
+            return;
+          }
+          if (!isOtpVerified) {
+            $("authErrorMsg").textContent = "Please verify OTP first.";
+            return;
+          }
+          if (pw.length < 4) {
+            $("authErrorMsg").textContent = "Password must be at least 4 characters.";
+            return;
+          }
+          if (pw !== cpw) {
+            $("authErrorMsg").textContent = "Password and Confirm Password do not match.";
+            return;
+          }
+          ownerAuth = { mobile: digits, passHash: hashPass(pw) };
+          writeJson(STORAGE.OWNER, ownerAuth);
+          $("authModalBackdrop").classList.remove("open");
+          openCustomizerModal();
+          toast("Password set");
+        } else {
+          if (!ownerAuth || hashPass(pw) !== ownerAuth.passHash) {
+            $("authErrorMsg").textContent = "Incorrect password.";
+            return;
+          }
+          $("authModalBackdrop").classList.remove("open");
+          openCustomizerModal();
+          toast("Unlocked");
+        }
+      };
+
+      /* Toggle Lock / Unlocked button in Customizer Header */
+      $("toggleLockStateBtn").onclick = () => {
+        hotelCfg.lockedOnExit = !hotelCfg.lockedOnExit;
+        writeJson(STORAGE.HOTEL, hotelCfg);
+        syncLockButtonUi();
+        toast(hotelCfg.lockedOnExit ? "Will ask password next time" : "Unlocked for quick re-entry");
+      };
+
+      $("closeCustomizerBtn").onclick = () => {
+        $("customizerModalBackdrop").classList.remove("open");
+      };
+
+      /* Customizer Tabs */
+      document.querySelectorAll(".cust-nav-btn").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll(".cust-nav-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".cust-section").forEach((s) => s.classList.remove("active"));
+          $(btn.dataset.sec).classList.add("active");
+        };
+      });
+
+      /* File Upload Readers */
+      $("cfgLogoFile").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          uploadedLogoDataUrl = String(reader.result || "");
+          $("cfgLogoUrl").value = uploadedLogoDataUrl;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      $("dishPhotoFileInp").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          uploadedDishDataUrl = String(reader.result || "");
+          $("dishPhotoUrlInp").value = uploadedDishDataUrl;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      function populateCustomizerFields() {
+        $("cfgHotelName").value = hotelCfg.name;
+        $("cfgSuffixWord").value = hotelCfg.suffix;
+        $("cfgTopTagline").value = hotelCfg.tagline;
+        $("cfgTablesCount").value = hotelCfg.tablesCount;
+        $("cfgLogoUrl").value = hotelCfg.logo;
+        $("cfgThemeColor").value = hotelCfg.themeColor;
+        $("cfgSubtitleText").value = hotelCfg.subtitle;
+        uploadedLogoDataUrl = "";
+        $("cfgLogoFile").value = "";
+
+        renderCategorySelect();
+        renderCustomizerDishes();
+        renderCustomizerCategories();
+        renderTableQr();
+      }
+
+      $("saveHotelBtn").onclick = () => {
+        hotelCfg.name = $("cfgHotelName").value.trim() || DEFAULT_HOTEL.name;
+        hotelCfg.suffix = $("cfgSuffixWord").value.trim();
+        hotelCfg.tagline = $("cfgTopTagline").value.trim() || DEFAULT_HOTEL.tagline;
+        const tc = parseInt($("cfgTablesCount").value, 10);
+        if (Number.isFinite(tc) && tc >= 1 && tc <= 100) hotelCfg.tablesCount = tc;
+        hotelCfg.logo = (uploadedLogoDataUrl || $("cfgLogoUrl").value.trim()) || DEFAULT_HOTEL.logo;
+        hotelCfg.themeColor = $("cfgThemeColor").value || DEFAULT_HOTEL.themeColor;
+        hotelCfg.subtitle = $("cfgSubtitleText").value.trim() || DEFAULT_HOTEL.subtitle;
+        writeJson(STORAGE.HOTEL, hotelCfg);
+        applyThemeAndTables();
+        renderTableQr();
+        toast("Hotel settings saved");
+      };
+
+      function renderCategorySelect() {
+        const sel = $("dishCatSelect");
+        sel.innerHTML = "";
+        categories.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+      }
+
+      function clearDishForm() {
+        editingDishId = null;
+        uploadedDishDataUrl = "";
+        $("dishNameInp").value = "";
+        $("dishPriceInp").value = "";
+        $("dishCatSelect").value = categories[0] || "Rice & Dal";
+        $("dishTagInp").value = "";
+        $("dishDescInp").value = "";
+        $("dishPhotoUrlInp").value = "";
+        $("dishPhotoFileInp").value = "";
+        $("addOrSaveDishBtn").textContent = "+ Add Dish";
+      }
+
+      $("clearDishFormBtn").onclick = clearDishForm;
+
+      $("addOrSaveDishBtn").onclick = () => {
+        const name = $("dishNameInp").value.trim();
+        const price = parseInt($("dishPriceInp").value, 10);
+        const category = $("dishCatSelect").value || categories[0] || "Main Course";
+        const tag = $("dishTagInp").value.trim();
+        const desc = $("dishDescInp").value.trim();
+        const photo = (uploadedDishDataUrl || $("dishPhotoUrlInp").value.trim()) || DEFAULT_DISHES[0].photo;
+
+        if (!name || !Number.isFinite(price) || price <= 0) {
+          toast("Enter dish name and price");
+          return;
+        }
+
+        if (editingDishId) {
+          const idx = dishes.findIndex((x) => x.id === editingDishId);
+          if (idx > -1) {
+            dishes[idx] = { ...dishes[idx], name, price, category, tag, desc, photo };
+          }
+          toast("Dish updated");
+        } else {
+          dishes.push({
+            id: `dish-${Date.now()}`,
+            name,
+            price,
+            category,
+            tag,
+            desc: desc || "Freshly prepared dish",
+            photo
+          });
+          toast("Dish added");
+        }
+
+        writeJson(STORAGE.MENU, dishes);
+        clearDishForm();
+        renderDishes();
+        renderCustomizerDishes();
+      };
+
+      function renderCustomizerDishes() {
+        const wrap = $("customizerDishList");
+        wrap.innerHTML = "";
+        dishes.forEach((d, idx) => {
+          const row = document.createElement("div");
+          row.className = "list-card";
+
+          const left = document.createElement("div");
+          left.style.display = "flex";
+          left.style.alignItems = "center";
+          left.style.gap = "10px";
+          left.innerHTML = `
+            <img src="${esc(d.photo)}" alt="${esc(d.name)}" />
+            <div>
+              <strong style="font-size:14px;">${esc(d.name)} &mdash; &#8377;${d.price}</strong>
+              <div style="font-size:12px; color:var(--muted);">${esc(d.category || "")}</div>
+            </div>
+          `;
+
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "6px";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-soft";
+          editBtn.style.padding = "6px 12px";
+          editBtn.textContent = "Edit";
+          editBtn.onclick = () => {
+            editingDishId = d.id;
+            uploadedDishDataUrl = "";
+            $("dishNameInp").value = d.name;
+            $("dishPriceInp").value = d.price;
+            $("dishCatSelect").value = d.category || categories[0];
+            $("dishTagInp").value = d.tag || "";
+            $("dishDescInp").value = d.desc || "";
+            $("dishPhotoUrlInp").value = d.photo || "";
+            $("addOrSaveDishBtn").textContent = "Save Dish";
+            toast("Editing dish above");
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-cancel";
+          delBtn.style.padding = "6px 12px";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => {
+            delete cart[d.id];
+            dishes.splice(idx, 1);
+            writeJson(STORAGE.MENU, dishes);
+            renderDishes();
+            renderCustomizerDishes();
+            updateOrderBar();
+            toast("Dish deleted");
+          };
+
+          btns.append(editBtn, delBtn);
+          row.append(left, btns);
+          wrap.appendChild(row);
+        });
+      }
+
+      /* Categories Tab */
+      function renderCustomizerCategories() {
+        const wrap = $("customizerCatList");
+        wrap.innerHTML = "";
+        categories.forEach((cat, idx) => {
+          const row = document.createElement("div");
+          row.className = "list-card";
+          row.innerHTML = `<strong style="font-size:14px;">${esc(cat)}</strong>`;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-cancel";
+          delBtn.style.padding = "6px 12px";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => {
+            categories.splice(idx, 1);
+            writeJson(STORAGE.CATS, categories);
+            renderCategoriesBar();
+            renderCategorySelect();
+            renderCustomizerCategories();
+            toast("Category deleted");
+          };
+
+          row.appendChild(delBtn);
+          wrap.appendChild(row);
+        });
+      }
+
+      $("addCatBtn").onclick = () => {
+        const name = $("newCatInp").value.trim();
+        if (!name) return;
+        if (!categories.includes(name)) {
+          categories.push(name);
+          writeJson(STORAGE.CATS, categories);
+          renderCategoriesBar();
+          renderCategorySelect();
+          renderCustomizerCategories();
+        }
+        $("newCatInp").value = "";
+        toast("Category added");
+      };
+
+      /* Table QR Generator Tab */
+      function buildQrUrlForTable(tbl) {
+        let base = $("qrSiteUrlInp").value.trim();
+        if (!base) {
+          base = window.location.href.split("?")[0];
+          if (!base || base.startsWith("file://")) {
+            base = "https://ramu-hotel-menu.netlify.app";
+          }
+        }
+        const sep = base.includes("?") ? "&" : "?";
+        return `${base}${sep}table=${encodeURIComponent(tbl)}`;
+      }
+
+      function renderTableQr() {
+        const tbl = $("qrTableSelect").value || "General";
+        const url = buildQrUrlForTable(tbl);
+        const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+        $("qrHeading").textContent = `${hotelCfg.name} ${hotelCfg.suffix} — ${tbl}`;
+        $("qrCodeImg").src = qrApi;
+        $("qrTargetUrl").textContent = url;
+        $("qrSaveBtn").href = qrApi;
+        $("qrSaveBtn").download = `${tbl.toLowerCase().replace(/\s+/g, "-")}-qr.png`;
+      }
+
+      $("generateQrBtn").onclick = renderTableQr;
+
+      $("showAllQrLinksBtn").onclick = () => {
+        const list = ["General"];
+        for (let i = 1; i <= hotelCfg.tablesCount; i++) list.push(`Table ${i}`);
+        $("allQrLinksList").innerHTML = list
+          .map((t) => `<div style="padding:4px 0; border-bottom:1px dashed var(--border);"><strong>${esc(t)}:</strong> ${esc(buildQrUrlForTable(t))}</div>`)
+          .join("");
+      };
+
+      /* Password & Factory Reset Tab */
+      $("eyeNewPass").onclick = () => {
+        const inp = $("newOwnerPassInp");
+        inp.type = inp.type === "password" ? "text" : "password";
+      };
+
+      $("eyeConfirmNewPass").onclick = () => {
+        const inp = $("confirmNewPassInp");
+        inp.type = inp.type === "password" ? "text" : "password";
+      };
+
+      $("updatePassBtn").onclick = () => {
+        const p1 = $("newOwnerPassInp").value;
+        const p2 = $("confirmNewPassInp").value;
+        if (p1.length < 4) {
+          toast("Password must be at least 4 characters");
+          return;
+        }
+        if (p1 !== p2) {
+          toast("Passwords do not match");
+          return;
+        }
+        ownerAuth = {
+          mobile: ownerAuth ? ownerAuth.mobile : "9876543210",
+          passHash: hashPass(p1)
+        };
+        writeJson(STORAGE.OWNER, ownerAuth);
+        $("newOwnerPassInp").value = "";
+        $("confirmNewPassInp").value = "";
+        toast("Owner password updated");
+      };
+
+      $("factoryResetBtn").onclick = () => {
+        localStorage.removeItem(STORAGE.OWNER);
+        localStorage.removeItem(STORAGE.HOTEL);
+        localStorage.removeItem(STORAGE.MENU);
+        localStorage.removeItem(STORAGE.CATS);
+        ownerAuth = null;
+        hotelCfg = { ...DEFAULT_HOTEL };
+        categories = [...DEFAULT_CATS];
+        dishes = DEFAULT_DISHES.map((d) => ({ ...d }));
+        cart = {};
+        activeCat = "All";
+        $("customizerModalBackdrop").classList.remove("open");
+        applyThemeAndTables();
+        renderCategoriesBar();
+        renderDishes();
+        toast("All data cleared for fresh setup");
+      };
+
+      /* Customer Search, Table & Order */
+      $("searchInput").oninput = (e) => {
+        searchQ = e.target.value || "";
+        renderDishes();
+      };
+
+      $("tableSelect").onchange = updateOrderBar;
+
+      $("openOrderModalBtn").onclick = () => {
+        const { count, total, lines } = getCartSummary();
+        if (!count) {
+          toast("Select at least one dish first");
+          return;
+        }
+        const tbl = $("tableSelect").value || "General";
+        $("orderModalTitle").textContent = `${hotelCfg.name} ${hotelCfg.suffix} — ${tbl}`;
+        $("orderModalSub").textContent = `${count} item(s) selected`;
+        $("orderLinesBox").innerHTML = lines
+          .map((l) => `<div style="display:flex;justify-content:space-between;margin:6px 0;font-size:14px;"><span>${esc(l.name)} &times; ${l.qty}</span><strong>&#8377;${l.lineTotal}</strong></div>`)
+          .join("");
+        $("orderModalTotal").textContent = `\u20B9${total}`;
+        $("orderModalBackdrop").classList.add("open");
+      };
+
+      const closeOrder = () => $("orderModalBackdrop").classList.remove("open");
+      $("closeOrderModalBtn").onclick = closeOrder;
+      $("cancelOrderModalBtn").onclick = closeOrder;
+
+      $("confirmOrderBtn").onclick = () => {
+        const tbl = $("tableSelect").value || "General";
+        cart = {};
+        closeOrder();
+        renderDishes();
+        updateOrderBar();
+        toast(`Order placed for ${tbl}`);
+      };
+
+      applyThemeAndTables();
+      renderCategoriesBar();
+      renderDishes();
+      updateOrderBar();
+    })();
+  </script>
+</body>
+</html>
